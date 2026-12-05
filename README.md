@@ -222,7 +222,7 @@ anything you do with it is your responsibility, not the author's. Keep the
 
 ## Optional donation
 
-ReLearnCore is free and always will be. If you want to buy the author a coffee:
+ReLearnCore is free and always will be. If you want to support the project:
 
 **https://www.paypal.com/ncp/payment/9FFKCMQL5FXLJ**
 
