@@ -19,30 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-## Notes (not part of the MIT license terms)
-
-### Donations are optional
-
-ReLearnCore is free for everyone: personal, educational, commercial, resale,
-or anything else. You never have to pay to use it.
-
-If you find it useful and want to support its development, you can leave an
-optional donation here:
-
-https://www.paypal.com/ncp/payment/9FFKCMQL5FXLJ
-
-A donation is a gift. It does not buy a license, support contract, warranty,
-priority, feature, or any right beyond the MIT license above.
-
-### You are responsible for what you do with it
-
-ReLearnCore is provided as-is, with no warranty and no guarantee that its
-output is correct. Anything you build, publish, sell, deploy, or rely on with
-this software is your own responsibility, not the author's. Do not use it for
-legal, medical, financial, safety-critical, or other high-stakes advice.
-
-Output labeled `NOT VERIFIED`, `NOT VERIFIED / ROLEPLAY`, or similar is not
-fact. Keep those labels if you redistribute the software or its output.

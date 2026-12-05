@@ -284,9 +284,9 @@ def main():
         )
         check(
             "donation_is_optional",
-            "Donations are optional" in license_text
-            and "https://www.paypal.com/ncp/payment/9FFKCMQL5FXLJ" in license_text,
-            "optional donation link, no payment required",
+            "Donations are optional" in readme
+            and "https://www.paypal.com/ncp/payment/9FFKCMQL5FXLJ" in readme,
+            "optional donation link in README, no payment required",
         )
         api_text = (ROOT / "api_v33.py").read_text(encoding="utf-8")
         check(

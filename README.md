@@ -199,8 +199,9 @@ ReLearnCore is free and always will be. If you want to buy the author a coffee:
 
 **https://www.paypal.com/ncp/payment/9FFKCMQL5FXLJ**
 
-Donations are gifts. They do not buy a license, support, warranty, or any extra
-rights. The software is the same whether you donate or not.
+Donations are optional. They are gifts. They do not buy a license, support,
+warranty, or any extra rights. The software is the same whether you donate or
+not.
 
 ## Find me elsewhere
 
