@@ -232,6 +232,7 @@ not.
 
 ## Find me elsewhere
 
+- Email: tommyforman000@gmail.com
 - YouTube: https://www.youtube.com/@gamebeast4510
 - Itch.io: https://web-of-fear.itch.io
 - GameJolt: https://gamejolt.com/@tommy32109546/games
