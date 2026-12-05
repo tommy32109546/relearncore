@@ -1,0 +1,8 @@
+# Runtime files that should never be committed
+__pycache__/
+*.py[cod]
+logs/*
+!logs/.gitkeep
+checkpoints/auto_lm_v33.pt
+checkpoints/idea_ml_v33.pt
+*.lnk

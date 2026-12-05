@@ -1,0 +1,6 @@
+torch
+numpy
+Pillow
+
+# Optional for the local pixel tool. The runtime falls back to PIL + NumPy.
+# opencv-python-headless

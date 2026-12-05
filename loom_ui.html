@@ -1,0 +1,362 @@
+<!-- Copyright (c) 2026 Thomas David Forman. -->
+<!-- License: MIT. See LICENSE.md. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReLearnCore - live network &amp; growth</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0b0e14; color: #d7e0ee;
+    font: 13px/1.45 Consolas, "Cascadia Mono", Menlo, monospace;
+  }
+  header {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 10px 14px; background: #121826; border-bottom: 1px solid #263049;
+  }
+  header h1 { margin: 0; font-size: 17px; color: #8fd3ff; letter-spacing: .5px; }
+  .badge {
+    padding: 2px 8px; border-radius: 10px; font-size: 11px;
+    background: #1c2740; border: 1px solid #34456b; color: #a9c6ff;
+  }
+  .badge.warn { background: #3a2412; border-color: #6d4320; color: #ffc27a; }
+  .badge.ok { background: #123321; border-color: #1f6b40; color: #8ff0b3; }
+  .spacer { flex: 1; }
+  button, select, input[type=number] {
+    background: #1b2334; color: #d7e0ee; border: 1px solid #33415f;
+    border-radius: 5px; padding: 4px 8px; font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: #5b7bb5; }
+  label { color: #93a3bd; }
+  #stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 8px; padding: 10px 14px 0;
+  }
+  .stat {
+    background: #121826; border: 1px solid #263049; border-radius: 6px;
+    padding: 6px 9px;
+  }
+  .stat b { display: block; font-size: 16px; color: #eaf2ff; }
+  .stat span { font-size: 10px; color: #8b9bb6; text-transform: uppercase; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 14px 16px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: #0e1420; border: 1px solid #263049; border-radius: 7px;
+    overflow: hidden; min-width: 0;
+  }
+  .card h2 {
+    margin: 0; padding: 7px 10px; font-size: 12px; font-weight: 600;
+    background: #151d2d; border-bottom: 1px solid #263049; color: #a9c6ff;
+  }
+  .card .body { position: relative; }
+  canvas { display: block; width: 100%; height: 380px; }
+  #growth { height: 300px; }
+  .toolbar { padding: 6px 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid #202a3e; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 10px; font-size: 11px; }
+  .legend label { display: inline-flex; align-items: center; gap: 4px; }
+  .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  #tip {
+    position: fixed; pointer-events: none; display: none; z-index: 10;
+    background: #060a10ee; border: 1px solid #3d5482; border-radius: 5px;
+    padding: 5px 7px; font-size: 11px; max-width: 260px;
+  }
+  .note { padding: 6px 10px; color: #7789a6; font-size: 11px; border-top: 1px solid #202a3e; }
+  footer {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 8px 14px; border-top: 1px solid #202a3e;
+    color: #7789a6; font-size: 11px;
+  }
+  footer a { color: #8fd3ff; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  .err { color: #ff8f8f; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ReLearnCore</h1>
+  <span class="badge" id="system">connecting...</span>
+  <span class="badge ok" id="health">health: --</span>
+  <span class="badge" id="mode">mode: --</span>
+  <span class="spacer"></span>
+  <label><input type="checkbox" id="auto" checked> auto refresh</label>
+  <button id="refresh">Refresh now</button>
+</header>
+
+<div id="stats"></div>
+
+<main>
+  <section class="card">
+    <h2>Full neuron network - every unit, strongest sampled connections</h2>
+    <div class="toolbar">
+      <label>edges <select id="edgeMode"><option value="balanced" selected>per unit (balanced)</option><option value="strongest">global strongest</option></select></label>
+      <label>edge limit <input type="number" id="edgeLimit" value="80" min="8" max="400" step="8"></label>
+      <label>edge alpha <input type="range" id="edgeAlpha" min="5" max="100" value="35"></label>
+      <label><input type="checkbox" id="showHandoff" checked> state handoff</label>
+      <button id="fit">Fit view</button>
+      <span id="netInfo" class="err"></span>
+    </div>
+    <div class="body"><canvas id="net"></canvas></div>
+    <div class="note">Wheel = zoom, drag = pan, hover = unit details. Gold dashed lines are the fixed 1:1 encoder-state handoff, not learned weights - uncheck it to see only learned links. GRU gates are collapsed per unit.</div>
+  </section>
+
+  <section class="card">
+    <h2>Growth over training batches</h2>
+    <div class="toolbar">
+      <label>x axis <select id="xaxis"><option value="at" selected>time</option><option value="train_calls">train calls</option></select></label>
+      <label>points <select id="points"><option>120</option><option selected>300</option><option>600</option><option>1200</option></select></label>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="body"><canvas id="growth"></canvas></div>
+    <div class="note">Self rows are filtered own candidates. Loss is the average cross-entropy of the last batch.</div>
+  </section>
+</main>
+
+<footer>
+  <span>ReLearnCore &mdash; local only, nothing leaves this computer.</span>
+  <span class="spacer"></span>
+  <a href="https://www.youtube.com/@gamebeast4510" target="_blank" rel="noopener">YouTube</a>
+  <a href="https://web-of-fear.itch.io" target="_blank" rel="noopener">Itch.io</a>
+  <a href="https://gamejolt.com/@tommy32109546/games" target="_blank" rel="noopener">GameJolt</a>
+  <a href="https://www.paypal.com/ncp/payment/9FFKCMQL5FXLJ" target="_blank" rel="noopener">Donate (optional)</a>
+</footer>
+
+<div id="tip"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = {
+  input: '#5b8cff', emb: '#49c6c6', enc: '#a77bff', dec: '#ff9c66', byte: '#7fd88a'
+};
+const SERIES = [
+  {key:'train_calls', label:'train calls', color:'#8fd3ff', axis:'left'},
+  {key:'self_train_calls', label:'self-train calls', color:'#ffa45e', axis:'left'},
+  {key:'rows_seen', label:'rows seen', color:'#7fd88a', axis:'left'},
+  {key:'trainable_rows', label:'trainable rows', color:'#49c6c6', axis:'left'},
+  {key:'self_trainable_rows', label:'self rows', color:'#ffcf6b', axis:'left'},
+  {key:'candidate_calls', label:'candidates', color:'#c693ff', axis:'left'},
+  {key:'loss', label:'loss', color:'#ff7f9e', axis:'right'}
+];
+let enabled = Object.fromEntries(SERIES.map(s => [s.key, s.key !== 'candidate_calls']));
+let netData = null, histData = [], view = {scale:1, x:0, y:0}, drag = null;
+
+function fmt(v) {
+  if (v === null || v === undefined) return '--';
+  if (typeof v === 'number') return Number.isInteger(v) ? v.toLocaleString() : v.toFixed(v < 1 ? 4 : 2);
+  return String(v);
+}
+
+function fitCanvas(c) {
+  const dpr = window.devicePixelRatio || 1;
+  const r = c.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {ctx, w:r.width, h:r.height};
+}
+
+function fetchJson(p) { return fetch(p, {cache:'no-store'}).then(r => { if (!r.ok) throw new Error(p + ' -> ' + r.status); return r.json(); }); }
+
+function refresh() {
+  const lim = Math.max(8, Math.min(400, Number($('edgeLimit').value) || 80));
+  Promise.all([
+    fetchJson('/health'),
+    fetchJson('/auto/network?edge_limit=' + lim + '&mode=' + $('edgeMode').value),
+    fetchJson('/auto/history?limit=' + $('points').value)
+  ]).then(([health, network, history]) => {
+    netData = network;
+    histData = history.rows || history;
+    const st = health.auto_lm || {};
+    $('system').textContent = (network.system || 'ReLearnCore') + ' ' + (health.system_version || '');
+    $('health').textContent = 'health: ' + health.status;
+    $('mode').className = 'badge' + (st.last_error ? ' warn' : ' ok');
+    $('mode').textContent = st.last_error ? ('error: ' + st.last_error) : 'learner: ok';
+    const stats = [
+      ['params', fmt(st.params)], ['train calls', fmt(st.train_calls)],
+      ['self-train calls', fmt(st.self_train_calls)], ['rows seen', fmt(st.rows_seen)],
+      ['trainable', fmt(st.trainable_rows)], ['self rows', fmt(st.self_trainable_rows)],
+      ['candidates', fmt(st.candidate_calls)], ['interval', fmt(st.interval_seconds) + 's'],
+      ['clone calls', fmt(health.clone_calls_session)], ['web requests', fmt(health.web_requests)]
+    ];
+    $('stats').innerHTML = stats.map(([k,v]) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('');
+    $('netInfo').textContent = `${fmt(network.nodes.length)} units / ${fmt(network.edges.length)} links (${network.edge_mode}) / ${fmt(network.params)} weights`;
+    drawNetwork(); drawGrowth();
+  }).catch(e => {
+    $('netInfo').textContent = String(e);
+    $('health').textContent = 'health: error';
+    $('health').className = 'badge warn';
+  });
+}
+
+function layout() {
+  const groups = ['input','emb','enc','dec','byte'];
+  const counts = {}; netData.nodes.forEach(n => counts[n.group] = (counts[n.group] || 0) + 1);
+  const byId = {}; netData.nodes.forEach(n => byId[n.id] = n);
+  const W = 1000, H = 760, padX = 60, padY = 30;
+  const pos = {};
+  groups.forEach((g, gi) => {
+    const x = padX + gi * (W - 2*padX) / (groups.length - 1);
+    const nodes = netData.nodes.filter(n => n.group === g);
+    nodes.forEach((n, i) => {
+      pos[n.id] = {x, y: padY + (i + 0.5) * (H - 2*padY) / nodes.length, group:g, node:n};
+    });
+  });
+  return {pos, byId, W, H};
+}
+
+function drawNetwork() {
+  const {ctx, w, h} = fitCanvas($('net'));
+  ctx.clearRect(0,0,w,h);
+  if (!netData) return;
+  const {pos, byId, W, H} = layout();
+  const c = $('net');
+  const scale = Math.min(w/W, h/H) * view.scale;
+  const ox = (w - W*scale)/2 + view.x, oy = (h - H*scale)/2 + view.y;
+  ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
+
+  const alpha = Number($('edgeAlpha').value)/100;
+  const maxW = Math.max(0.000001, ...netData.edges.map(e => Math.abs(e.weight)));
+  const showHandoff = $('showHandoff').checked;
+  netData.edges.forEach(e => {
+    if (e.fixed && !showHandoff) return;
+    const a = pos[e.from], b = pos[e.to];
+    if (!a || !b) return;
+    ctx.strokeStyle = e.fixed ? `rgba(255,205,105,${alpha*0.4})` : `rgba(120,160,220,${alpha*Math.max(0.08, Math.abs(e.weight)/maxW)})`;
+    ctx.lineWidth = (e.fixed ? 0.8 : 0.7) / scale;
+    ctx.setLineDash(e.fixed ? [3/scale, 3/scale] : []);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  netData.nodes.forEach(n => {
+    const p = pos[n.id];
+    const base = ['input','byte'].includes(n.group) ? 2.2 : 5.2;
+    const r = (base + Math.min(3, n.activity*60)) / Math.max(0.35, Math.pow(view.scale, 0.35));
+    ctx.fillStyle = COLORS[n.group] || '#aaa';
+    ctx.globalAlpha = ['input','byte'].includes(n.group) ? 0.75 : 1;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+
+  const groups = ['input','emb','enc','dec','byte'];
+  const counts = {}; netData.nodes.forEach(n => counts[n.group] = (counts[n.group] || 0) + 1);
+  groups.forEach((g, gi) => {
+    const x = padXLocal(gi);
+    ctx.fillStyle = COLORS[g]; ctx.font = `${13/scale}px Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`${g} (${counts[g]||0})`, x, 16/scale);
+  });
+  function padXLocal(gi) { return 60 + gi * (W - 120) / (groups.length - 1); }
+  ctx.restore();
+}
+
+function drawGrowth() {
+  const {ctx, w, h} = fitCanvas($('growth'));
+  ctx.clearRect(0,0,w,h);
+  const rows = histData.slice();
+  if (!rows.length) { ctx.fillStyle='#7789a6'; ctx.fillText('waiting for first training batch...', 12, 20); return; }
+  const byTime = $('xaxis').value === 'at';
+  const xval = r => byTime ? new Date(r.at).getTime() : Number(r.train_calls);
+  const xs = rows.map(xval).filter(v => Number.isFinite(v));
+  if (xs.length < 2) { ctx.fillStyle='#7789a6'; ctx.fillText('need at least two batches', 12, 20); return; }
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const pad = {l:52, r:46, t:14, b:26};
+  const pw = w-pad.l-pad.r, ph = h-pad.t-pad.b;
+  const active = SERIES.filter(s => enabled[s.key]);
+  const ymax = {};
+  active.forEach(s => {
+    const seriesMax = Math.max(1, ...rows.map(r => Number(r[s.key]) || 0));
+    ymax[s.axis] = Math.max(ymax[s.axis] || 1, seriesMax);
+  });
+  const ymin = {};
+  active.forEach(s => { ymin[s.axis] = s.key === 'loss' ? 0 : 0; });
+  ctx.strokeStyle = '#263049'; ctx.lineWidth = 1;
+  for (let i=0;i<=4;i++) {
+    const y = pad.t + ph*i/4;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+  }
+  ctx.fillStyle='#7789a6'; ctx.font='10px Consolas, monospace';
+  active.forEach(s => {
+    const mx = ymax[s.axis];
+    const label = s.axis === 'right' ? mx.toFixed(2) : Math.round(mx).toLocaleString();
+    if (s.axis === 'right') { ctx.textAlign='left'; ctx.fillText(label, w-pad.r+5, pad.t+8); }
+    else { ctx.textAlign='right'; ctx.fillText(label, pad.l-6, pad.t+8); }
+  });
+  ctx.textAlign='center';
+  ctx.fillText(byTime ? new Date(x0).toLocaleTimeString() : String(x0), pad.l, h-8);
+  ctx.fillText(byTime ? new Date(x1).toLocaleTimeString() : String(x1), w-pad.r, h-8);
+
+  active.forEach(s => {
+    ctx.strokeStyle = s.color; ctx.lineWidth = 1.6; ctx.beginPath();
+    let first = true;
+    rows.forEach(r => {
+      const xv = xval(r), yv = Number(r[s.key]);
+      if (!Number.isFinite(xv) || !Number.isFinite(yv)) return;
+      const px = pad.l + (x1 === x0 ? 0.5 : (xv-x0)/(x1-x0)) * pw;
+      const py = pad.t + ph * (1 - (yv-ymin[s.axis])/(ymax[s.axis]-ymin[s.axis]));
+      if (first) { ctx.moveTo(px,py); first=false; } else ctx.lineTo(px,py);
+    });
+    ctx.stroke();
+  });
+}
+
+function buildLegend() {
+  $('legend').innerHTML = SERIES.map(s =>
+    `<label><input type="checkbox" data-key="${s.key}" ${enabled[s.key]?'checked':''}>` +
+    `<span class="swatch" style="background:${s.color}"></span>${s.label}</label>`
+  ).join('');
+  $('legend').querySelectorAll('input').forEach(el => el.addEventListener('change', () => {
+    enabled[el.dataset.key] = el.checked;
+    drawGrowth();
+  }));
+}
+
+function setupNetworkInput() {
+  const c = $('net');
+  c.addEventListener('wheel', e => {
+    e.preventDefault();
+    view.scale = Math.max(0.4, Math.min(8, view.scale * (e.deltaY < 0 ? 1.12 : 0.89)));
+    drawNetwork();
+  }, {passive:false});
+  c.addEventListener('mousedown', e => { drag = {x:e.clientX - view.x, y:e.clientY - view.y}; });
+  window.addEventListener('mousemove', e => {
+    if (drag) { view.x = e.clientX - drag.x; view.y = e.clientY - drag.y; drawNetwork(); }
+    if (!netData) return;
+    const r = c.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const {pos, W, H} = layout();
+    const scale = Math.min(r.width/W, r.height/H) * view.scale;
+    const ox = (r.width - W*scale)/2 + view.x, oy = (r.height - H*scale)/2 + view.y;
+    let hit = null, best = 12;
+    for (const n of netData.nodes) {
+      const p = pos[n.id];
+      const px = p.x*scale+ox, py = p.y*scale+oy;
+      const d = Math.hypot(px-mx, py-my);
+      if (d < best) { best = d; hit = n; }
+    }
+    const tip = $('tip');
+    if (hit) {
+      tip.style.display='block'; tip.style.left=(e.clientX+12)+'px'; tip.style.top=(e.clientY+12)+'px';
+      tip.innerHTML = `<b>${hit.id}</b> (${hit.group})<br>label: ${hit.label}<br>|activity|: ${hit.activity}`;
+    } else tip.style.display='none';
+  });
+  window.addEventListener('mouseup', () => { drag = null; });
+  $('fit').onclick = () => { view = {scale:1,x:0,y:0}; drawNetwork(); };
+}
+
+buildLegend(); setupNetworkInput(); refresh();
+setInterval(() => { if ($('auto').checked) refresh(); }, 3000);
+$('refresh').onclick = refresh;
+$('edgeLimit').onchange = refresh;
+$('edgeMode').onchange = refresh;
+$('edgeAlpha').oninput = drawNetwork;
+$('showHandoff').onchange = drawNetwork;
+$('xaxis').onchange = drawGrowth;
+$('points').onchange = refresh;
+window.addEventListener('resize', () => { drawNetwork(); drawGrowth(); });
+</script>
+</body>
+</html>
