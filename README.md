@@ -1,11 +1,18 @@
 # ReLearnCore
 
-**A local, provenance-safe memory and self-training system that runs on your own
-computer.**
+**A local, provenance-safe memory and learning system — a rethink of how a
+language model works: exact memory, self-training on your own machine, and honest
+provenance on every answer.**
 
-ReLearnCore is not a cloud chatbot. It is a small, inspectable learner that
-remembers exactly what you teach it, trains itself on local material, and clearly
-marks anything it invented as `NOT VERIFIED` instead of pretending it is a fact.
+ReLearnCore is a different architecture for a language system. Instead of renting
+a giant opaque model and hoping it remembers what matters, it keeps exact memory
+it can prove, trains itself on your own material, and labels anything it generated
+as `NOT VERIFIED` instead of pretending it is a fact.
+
+The idea is simple: an AI should own its memory, show where each answer came from,
+and get better on your machine without a cloud account. ReLearnCore is built to
+replace that layer of the stack — the memory, the learning, and the honesty — not
+to wrap another company's model.
 
 - Free for everyone, including commercial use and resale, under the MIT license.
 - No account, license key, subscription, or payment.
@@ -22,6 +29,11 @@ ReLearnCore is a local memory and learning system with a small byte-level neural
 model. You give it text, it stores exact material in its own checkpoint, and it
 can recall that material later. It can also train itself on local rows and build
 new candidate sentences, but those candidates are always labeled as unverified.
+
+It is a rethink of the usual LLM stack: exact memory is the source of truth,
+training happens locally and is inspectable, and every answer carries provenance.
+The goal is a language system you can own, audit, and correct — not a rented black
+box.
 
 It is designed for people who want an AI-like system they can actually inspect:
 you can see what it remembers, where an answer came from, and whether the answer
@@ -43,9 +55,24 @@ cloud account, or an external model file.
 - **A familiar API.** It exposes local HTTP endpoints, including Ollama-style and
   OpenAI-style chat routes, so other local tools can talk to it.
 
+## How it is different
+
+- **Exact memory instead of fuzzy recall.** Facts you teach it are stored and
+  returned verbatim, not reconstructed from weights.
+- **Provenance instead of confidence.** Every answer says where it came from:
+  exact memory, local training, retrieval, or unverified generation.
+- **Learning you own instead of a frozen model.** It keeps training on your
+  machine and saves the result to your own checkpoint.
+- **One inspectable system instead of a rented black box.** The memory, loss,
+  training counts, and neuron graph are visible in the local dashboard.
+
 ## What it is not
 
-- It is **not** a general chatbot or a replacement for a large language model.
+- It is **not** a wrapper around an external LLM or a cloud chatbot. It is its own
+  local learner with its own checkpoint, memory, and training loop.
+- It is **not** a general world-knowledge oracle. Its strength is what it has been
+  taught and trained on; outside that, it returns `UNKNOWN` or clearly labels
+  generated text as `NOT VERIFIED`.
 - It is **not** a truth engine. It can be wrong, and it can only be as good as
   the material it was given.
 - It is **not** a cloud service. Nothing is sent to a remote model.
