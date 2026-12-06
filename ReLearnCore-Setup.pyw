@@ -266,6 +266,7 @@ class App:
                 "--model",
                 "v33-learner:latest",
                 "--no-web",
+                "--open-ui",
             ]
             self.log("Starting ReLearnCore...")
             try:
@@ -355,7 +356,7 @@ class App:
                 "$ws=New-Object -ComObject WScript.Shell;"
                 f"$s=$ws.CreateShortcut('{lnk}');"
                 f"$s.TargetPath='{python_window()}';"
-                f"$s.Arguments='\"{target}\" --host {HOST} --port {PORT}';"
+                f"$s.Arguments='\"{target}\" --host {HOST} --port {PORT} --open-ui';"
                 f"$s.WorkingDirectory='{BASE}';"
                 "$s.Description='Start ReLearnCore';"
                 "$s.Save()"

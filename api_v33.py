@@ -714,6 +714,7 @@ def parse_args(argv):
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--no-web", action="store_true")
+    parser.add_argument("--open-ui", action="store_true", help="Open the dashboard in your browser after startup.")
     # Kept only so old launchers do not crash. MIT needs no acceptance step.
     parser.add_argument("--accept-license", action="store_true", help=argparse.SUPPRESS)
     return parser.parse_args(argv)
@@ -740,6 +741,19 @@ def main(argv=None):
     print("-" * 72)
     print("endpoints: /health /auto/status /api/version /api/tags /api/show /v1/models")
     print("           /api/generate /api/chat /reply /v1/chat/completions")
+    if args.open_ui:
+        url = f"http://{args.host}:{args.port}/ui"
+        def _open():
+            import time as _time, webbrowser
+            for _ in range(60):
+                try:
+                    urllib.request.urlopen(f"http://{args.host}:{args.port}/health", timeout=1).read()
+                    webbrowser.open(url)
+                    return
+                except Exception:
+                    _time.sleep(0.5)
+        threading.Thread(target=_open, daemon=True).start()
+        print(f"ui:         {url} (opening)")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
